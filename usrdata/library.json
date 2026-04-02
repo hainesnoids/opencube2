@@ -1,0 +1,45 @@
+{
+  "metainfo": {
+    "name": "OpenCube Test Database",
+    "version": "1"
+  },
+  "tracks": [
+    {
+      "name": "telephone",
+      "artist": [ "Vylet Pony" ],
+      "album": "can opener's notebook: fish whisperer",
+      "src": "usrdata/uploads/tracks/Vylet Pony/can opener's notebook: fish whisperer/03 telephone.flac",
+      "cover": "usrdata/uploads/coverart/Vylet Pony/can opener's notebook: fish whisperer/cover.jpg"
+    },
+    {
+      "name": "Invasion",
+      "artist": [ "Vylet Pony", "L.M." ],
+      "album": "Super Pony World: Fairytails",
+      "src": "usrdata/uploads/tracks/Vylet Pony/Super Pony World: Fairytails/30 Invasion.flac"
+    }
+  ],
+  "albums": [
+    {
+      "name": "can opener's notebook: fish whisperer",
+      "artist": "Vylet Pony",
+      "collaborators": [ "Namii", "NekoSnicker", "GalaxySquid", "AstroEden" ],
+      "cover": "usrdata/uploads/coverart/Vylet Pony/can opener's notebook: fish whisperer/cover.jpg"
+    },
+    {
+      "name": "Super Pony World: Fairytails",
+      "artist": "Vylet Pony",
+      "collaborators": [ "Sylver Stripe", "Nonnie", "Almux", "Namii", "Briakitten", "All Levels at Once", "Foozogz", "PrinceWhatever", "Loophoof", "Zizkil", "Hazelnoods", "Silva Hound", "Mata", "Chi Chi", "Brittney Ackerman", "L.M.", "Scraton", "4everfreebrony" ],
+      "cover": "usrdata/uploads/coverart/Vylet Pony/Super Pony World: Fairytails/cover.jpg"
+    }
+  ],
+  "artists": [
+    {
+      "name": "Vylet Pony",
+      "cover": "usrdata/uploads/artistinfo/Vylet Pony/cover.jpg"
+    },
+    {
+      "name": "Scraton",
+      "cover": "usrdata/uploads/artistinfo/Scraton/cover.jpg"
+    }
+  ]
+}

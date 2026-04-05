@@ -11,6 +11,7 @@ interface TrackAudioCore {
     audioBuf: AudioBuffer | null;
     audioBufSrc: AudioBufferSourceNode;
     analyzer: AnalyserNode;
+    startTime: number;
 }
 
 function coreDebug(msg: string, hasGreen: boolean = false) {
@@ -33,7 +34,8 @@ function blankTrackAudioCore(): TrackAudioCore {
         audioCtx: newContext,
         audioBuf: null,
         audioBufSrc: newBufSrc,
-        analyzer: newAnalyzer
+        analyzer: newAnalyzer,
+        startTime: -1
     };
     coreDebug('Created an empty TrackAudioCore.');
     return ctx;
@@ -55,7 +57,8 @@ async function createTrackAudioCore(blob: ArrayBuffer):Promise<TrackAudioCore> {
         audioCtx: newContext,
         audioBuf: newBuf,
         audioBufSrc: newBufSrc,
-        analyzer: newAnalyzer
+        analyzer: newAnalyzer,
+        startTime: -1
     };
     coreDebug('Created a TrackAudioCore.');
     return ctx;
@@ -108,9 +111,9 @@ async function loadTrack(url: string) {
 // Load the specified ArrayBuffer to a target track buffer.
 async function loadToBuffer(blob: ArrayBuffer, target: TrackBufferTarget) {
     await trackBuffer[target].audioCtx.decodeAudioData(blob, (buffer) => {
-         trackBuffer[target].audioBuf = buffer;
-         coreDebug(`Loaded a new buffer to %c${target}%c.`,true);
-         // reconnect AudioNodes
+        trackBuffer[target].audioBuf = buffer;
+        coreDebug(`Loaded a new buffer to %c${target}%c.`,true);
+        // reconnect AudioNodes
     })
 }
 
@@ -133,6 +136,8 @@ function playTrack() {
     nearEndOfTrack().then(() => {
         coreDebug('Loaded next track.',false);
     });
+    // set the startTime to currentTime becuase the web audio api lacks a playback position check for some reason
+    trackBuffer.now.startTime = trackBuffer.now.audioCtx.currentTime;
     updateTimestamps();
     trackBuffer.now.audioBufSrc.addEventListener('ended', endOfTrack);
     coreDebug('Added listener to end-of-playback call.',false);
@@ -183,13 +188,15 @@ function loadTrackMetadata() {
 }
 
 function updateTimestamps() {
-    const currentTime: number = trackBuffer.now.audioCtx.currentTime;
-    const length: number = trackBuffer.now.audioBuf?.duration ?? 0;
-    const timeLeft = (length - currentTime)+2;
+    const now = trackBuffer.now;
+    // oh my GOD i love the web audio api for not implementing this
+    const currentTime: number = trackBuffer.now.audioCtx.currentTime - now.startTime;
+    const length: number = trackBuffer.now.audioBuf?.duration ?? 0; // calling it just "length" throws some error about it also being in the dom?
+    const timeLeft = (length - currentTime)+1;
     const track_time = document.querySelector('.track-time') ?? document.createElement('span');
     const track_time_neg = document.querySelector('.track-time-neg') ?? document.createElement('span');
     track_time.innerHTML = `${Math.floor(currentTime / 60)}:${(Math.floor(currentTime) % 60).toString().padStart(2,'0')}`
-    track_time_neg.innerHTML = `-${Math.floor(timeLeft / 60)}:${(Math.floor(timeLeft) % 60).toString().padStart(2, '0')}`;
+    track_time_neg.innerHTML = `-${Math.floor(timeLeft / 60)}:${(Math.floor(timeLeft) % 60).toString().padStart(2, '0')}`
     if (currentTime <= length) {
         window.requestAnimationFrame(updateTimestamps);
     }

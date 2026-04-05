@@ -1,14 +1,18 @@
 {
-  "name": "${PROJECT_NAME}",
-  "version": "1.0.0",
+  "name": "opencube2",
+  "version": "26.1.0",
   "description": "",
   "main": "dist/index.js",
   "scripts": {
-    "build": "tsc"
+    "build": "tsc",
+    "ignite": "node dist/index.js"
   },
   "dependencies": {},
   "devDependencies": {
-    "typescript": "^5.5.3"
+    "typescript": "^5.5.3",
+    "express": "^5.2.1",
+    "@wll8/express-ws": "^1.0.6",
+    "express-fileupload": "^1.5.2"
   },
   "private": true
 }

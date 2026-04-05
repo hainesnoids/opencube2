@@ -1,0 +1,23 @@
+[
+  {
+    "name": "telephone",
+    "artist": [ "Vylet Pony" ],
+    "album": "can opener's notebook: fish whisperer",
+    "src": "usrdata/uploads/tracks/Vylet Pony/can opener's notebook_ fish whisperer/03 telephone.flac",
+    "cover": "usrdata/uploads/coverart/Vylet Pony/can opener's notebook_ fish whisperer/cover.jpg"
+  },
+  {
+    "name": "the yak song",
+    "artist": [ "Vylet Pony", "NekoSnicker", "GalaxySquid", "Namii"],
+    "album": "can opener's notebook: fish whisperer",
+    "src": "usrdata/uploads/tracks/Vylet Pony/can opener's notebook_ fish whisperer/04 the yak song.flac",
+    "cover": "usrdata/uploads/coverart/Vylet Pony/can opener's notebook_ fish whisperer/cover.jpg"
+  },
+  {
+    "name": "Invasion",
+    "artist": [ "Vylet Pony", "L.M." ],
+    "album": "Super Pony World: Fairytails",
+    "src": "usrdata/uploads/tracks/Vylet Pony/Super Pony World_ Fairytails/30 Invasion.flac",
+    "cover": "usrdata/uploads/coverart/Vylet Pony/Super Pony World_ Fairytails/cover.jpg"
+  }
+]

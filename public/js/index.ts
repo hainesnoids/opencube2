@@ -1,4 +1,4 @@
-type TrackBufferTarget = "last" | "now" | "next";
+//type TrackBufferTarget = "last" | "now" | "next";
 
 interface TrackBuffer {
     last: TrackAudioCore;
@@ -108,14 +108,14 @@ async function loadTrack(url: string) {
         })
 }
 
-// Load the specified ArrayBuffer to a target track buffer.
-async function loadToBuffer(blob: ArrayBuffer, target: TrackBufferTarget) {
+// Load the specified ArrayBuffer to a target track buffer. Unused since TrackAudioCore reimplementation.
+/*async function loadToBuffer(blob: ArrayBuffer, target: TrackBufferTarget) {
     await trackBuffer[target].audioCtx.decodeAudioData(blob, (buffer) => {
         trackBuffer[target].audioBuf = buffer;
         coreDebug(`Loaded a new buffer to %c${target}%c.`,true);
         // reconnect AudioNodes
     })
-}
+}*/
 
 // Shift track buffers back by one.
 function shiftBuffers() {
@@ -139,22 +139,19 @@ function playTrack() {
     // set the startTime to currentTime becuase the web audio api lacks a playback position check for some reason
     trackBuffer.now.startTime = trackBuffer.now.audioCtx.currentTime;
     updateTimestamps();
+    drawVisualizer();
     trackBuffer.now.audioBufSrc.addEventListener('ended', endOfTrack);
     coreDebug('Added listener to end-of-playback call.',false);
 }
 
 // Unused function, use this to pause music playback.
-function pauseTrack() {
-
-}
+// function pauseTrack() {}
 
 // Relatively jump through points in the currently playing track.
-function seekTrack() {
-
-}
+// function seekTrack() {}
 
 // Jump to a specific point in the currently playing track. Not working as of now.
-function seekTrackAbsolute(timestamp: number) {
+/* function seekTrackAbsolute(timestamp: number) {
     const trackCore = trackBuffer.now;
     const newBufSrc = trackCore.audioCtx.createBufferSource();
     const newAnalyzer = trackCore.audioCtx.createAnalyser();
@@ -162,7 +159,7 @@ function seekTrackAbsolute(timestamp: number) {
     newAnalyzer.connect(trackCore.audioCtx.destination);
     newBufSrc.buffer = trackCore.audioBuf;
     newBufSrc.start(timestamp);
-}
+}*/
 
 // Prepare the next audio buffer to allow for gapless playback.
 async function nearEndOfTrack() {
@@ -182,24 +179,107 @@ function loadTrackMetadata() {
     const track_title = document.querySelector('.track-title') ?? document.createElement('span');
     const track_artist = document.querySelector('.track-artist') ?? document.createElement('span');
     const track_album = document.querySelector('.track-album') ?? document.createElement('span');
+    const track_cover: HTMLImageElement = document.querySelector('.track-cover') ?? document.createElement('img');
     track_title.innerHTML = playlist[playlistIndex].name;
     track_artist.innerHTML = playlist[playlistIndex].artist.join(', ');
     track_album.innerHTML = playlist[playlistIndex].album;
+    track_cover.src = playlist[playlistIndex].cover;
 }
 
 function updateTimestamps() {
     const now = trackBuffer.now;
     // oh my GOD i love the web audio api for not implementing this
-    const currentTime: number = trackBuffer.now.audioCtx.currentTime - now.startTime;
-    const length: number = trackBuffer.now.audioBuf?.duration ?? 0; // calling it just "length" throws some error about it also being in the dom?
-    const timeLeft = (length - currentTime)+1;
+    const currentTime: number = now.audioCtx.currentTime - now.startTime;
+    const length: number = now.audioBuf?.duration ?? 0;
+    const timeLeft = (length - currentTime);
     const track_time = document.querySelector('.track-time') ?? document.createElement('span');
     const track_time_neg = document.querySelector('.track-time-neg') ?? document.createElement('span');
-    track_time.innerHTML = `${Math.floor(currentTime / 60)}:${(Math.floor(currentTime) % 60).toString().padStart(2,'0')}`
-    track_time_neg.innerHTML = `-${Math.floor(timeLeft / 60)}:${(Math.floor(timeLeft) % 60).toString().padStart(2, '0')}`
+    track_time.innerHTML = `${Math.floor(currentTime / 60)}:${(Math.floor(currentTime) % 60).toString().padStart(2,'0')}`;
+    track_time_neg.innerHTML = `-${Math.floor(timeLeft / 60)}:${(Math.floor(timeLeft) % 60).toString().padStart(2, '0')}`;
+    const track_progress_inner: HTMLDivElement = document.querySelector('.track-progress-inner') ?? document.createElement('div');
+    track_progress_inner.style.width = `${(currentTime / length)*100}%`
     if (currentTime <= length) {
         window.requestAnimationFrame(updateTimestamps);
     }
+}
+
+function drawVisualizer() {
+    const canvas: HTMLCanvasElement = document.querySelector('.visualizer') ?? document.createElement('canvas');
+    const cwidth = canvas.width;
+    const cheight = canvas.height;
+    const meterWidth = 12; //width of the meters in the spectrum
+    const gap = 6; //gap between meters
+    const nextMeter = meterWidth + gap;
+    const capHeight = 0;
+    const capStyle = '#000';
+    const meterNum = cwidth / (meterWidth + gap); //count of the meters
+    const capYPositionArray: number[] = []; ////store the vertical position of hte caps for the previous frame
+    const now = trackBuffer.now;
+    const analyser = now.analyzer;
+    let ctx: CanvasRenderingContext2D = canvas.getContext('2d') ?? new CanvasRenderingContext2D();
+    function drawMeter() {
+        let i;
+        analyser.fftSize = 4096;
+        let array = new Uint8Array(analyser.frequencyBinCount);
+        analyser.getByteFrequencyData(array);
+        ctx.clearRect(0, 0, cwidth, cheight);
+        // this is the old code that would render bars
+        /*
+        const step = Math.round(array.length / meterNum); //sample limited data from the total array
+        for (i = 0; i < meterNum; i++) {
+            const value = array[i * step];
+            if (capYPositionArray.length < Math.round(meterNum)) {
+                capYPositionArray.push(value);
+            }
+            ctx.fillStyle = capStyle;
+            if (value < capYPositionArray[i]) {
+                ctx.fillRect(i * nextMeter, cheight - (--capYPositionArray[i]), meterWidth, capHeight);
+            } else {
+                ctx.fillRect(i * nextMeter, cheight - value, meterWidth, capHeight);
+                capYPositionArray[i] = value;
+            }
+            ctx.fillStyle = capStyle;
+            ctx.fillRect(i * nextMeter, cheight - value + capHeight, meterWidth, cheight);
+        }*/
+
+        ctx.fillStyle = capStyle;
+        ctx.beginPath();
+        const debugBlues = true;
+        for (i = 0; i < array.length; i++) {
+            const spokePosition = Math.log10(9 * (i / analyser.frequencyBinCount) + 1) * cwidth;
+            const spokeHeight = cheight - array[i];
+            if (i === 0) {
+                ctx.moveTo(spokePosition, spokeHeight);
+            }
+            ctx.lineTo(spokePosition, spokeHeight);
+        }
+        ctx.lineTo(cwidth,cheight);
+        ctx.lineTo(0,cheight);
+        ctx.fill();
+        if (debugBlues) {
+            ctx.fillStyle = '#00f';
+            function drawAt(x: number) {
+                const pos = Math.log10(9 * (x / (now.audioCtx.sampleRate/2)) + 1) * cwidth;
+                ctx.fillRect(pos-1,0,2,cheight);
+                ctx.fillText(`${x} Hz`,pos+4,cheight-2);
+            }
+            drawAt(20);
+            drawAt(100);
+            drawAt(5000);
+            drawAt(1000);
+            drawAt(5000);
+            drawAt(10000);
+            drawAt(15000);
+            drawAt(20000);
+            drawAt(22050);
+        }
+        const currentTime: number = now.audioCtx.currentTime - now.startTime;
+        const length: number = now.audioBuf?.duration ?? 0;
+        if (currentTime <= length) {
+            window.requestAnimationFrame(drawMeter);
+        }
+    }
+    drawMeter();
 }
 
 // Main function used to initialize the OpenCube player core.

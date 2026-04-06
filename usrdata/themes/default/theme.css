@@ -1,0 +1,10 @@
+.track-progress {
+    width: 320px;
+    height: 24px;
+    border: 2px solid #000;
+    padding: 2px;
+}
+.track-progress-inner {
+    background: #000;
+    height: 100%;
+}

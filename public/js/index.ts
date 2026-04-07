@@ -82,7 +82,7 @@ let playlist: Track[] = [];
 let playlistIndex = 0;
 
 async function loadPlaylist() {
-    return await fetch('/playlist.json')
+    return await fetch('/usrdata/playlist.json')
         .then(async res => {
             if (res.ok) {
                 playlist = await res.json();

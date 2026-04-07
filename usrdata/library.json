@@ -5,6 +5,13 @@
   },
   "tracks": [
     {
+      "name": "i don't know how to tell you that you're my best friend (and that i love you)",
+      "artist": [ "Vylet Pony" ],
+      "album": "i don't know how to tell you that you're my best friend (and that i love you)",
+      "src": "usrdata/uploads/tracks/Vylet Pony/i don't know how to tell you that you're my best friend (and that i love you)/01 i don't know how to tell you that you're my best friend (and that i love you).flac",
+      "cover": "usrdata/uploads/coverart/Vylet Pony/i don't know how to tell you that you're my best friend (and that i love you)/cover.jpg"
+    },
+    {
       "name": "telephone",
       "artist": [ "Vylet Pony" ],
       "album": "can opener's notebook: fish whisperer",

@@ -174,6 +174,16 @@ async function endOfTrack() {
     playTrack();
 }
 
+// preload load a specific track index then play it as soon as possible.
+async function loadAndJump(idx: number) {
+    const targetTrack: Track = playlist[idx];
+    await loadTrack(targetTrack.src);
+    shiftBuffers();
+    playlistIndex = idx;
+    loadTrackMetadata();
+    playTrack();
+}
+
 // Load and display track metadata.
 function loadTrackMetadata() {
     const track_title = document.querySelector('.track-title') ?? document.createElement('span');
@@ -198,7 +208,7 @@ function updateTimestamps() {
     track_time_neg.innerHTML = `-${Math.floor(timeLeft / 60)}:${(Math.floor(timeLeft) % 60).toString().padStart(2, '0')}`;
     const track_progress_inner: HTMLDivElement = document.querySelector('.track-progress-inner') ?? document.createElement('div');
     track_progress_inner.style.width = `${(currentTime / length)*100}%`
-    if (currentTime <= length) {
+    if (currentTime <= length || now.audioCtx.state !== 'running') {
         window.requestAnimationFrame(updateTimestamps);
     }
 }
@@ -211,7 +221,7 @@ function drawVisualizer() {
     const gap = 6; //gap between meters
     const nextMeter = meterWidth + gap;
     const capHeight = 0;
-    const capStyle = '#000';
+    const capStyle = '#fff';
     const meterNum = cwidth / (meterWidth + gap); //count of the meters
     const capYPositionArray: number[] = []; ////store the vertical position of hte caps for the previous frame
     const now = trackBuffer.now;
@@ -243,8 +253,9 @@ function drawVisualizer() {
         }*/
 
         ctx.fillStyle = capStyle;
+        ctx.strokeStyle = capStyle;
         ctx.beginPath();
-        const debugBlues = true;
+        const debugBlues = false;
         for (i = 0; i < array.length; i++) {
             const spokePosition = Math.log10(9 * (i / analyser.frequencyBinCount) + 1) * cwidth;
             const spokeHeight = cheight - array[i];
@@ -253,9 +264,9 @@ function drawVisualizer() {
             }
             ctx.lineTo(spokePosition, spokeHeight);
         }
-        ctx.lineTo(cwidth,cheight);
-        ctx.lineTo(0,cheight);
-        ctx.fill();
+        //ctx.lineTo(cwidth,cheight);
+        //ctx.lineTo(0,cheight);
+        ctx.stroke();
         if (debugBlues) {
             ctx.fillStyle = '#00f';
             function drawAt(x: number) {
@@ -275,7 +286,7 @@ function drawVisualizer() {
         }
         const currentTime: number = now.audioCtx.currentTime - now.startTime;
         const length: number = now.audioBuf?.duration ?? 0;
-        if (currentTime <= length) {
+        if (currentTime <= length || now.audioCtx.state !== 'running') {
             window.requestAnimationFrame(drawMeter);
         }
     }
@@ -290,5 +301,28 @@ async function init() {
     loadTrackMetadata();
     playTrack();
 }
+
+let activeRescue = false;
+// Attempts to resume audio playback from an errored state.
+async function rescue() {
+    activeRescue = true;
+    await loadAndJump(playlistIndex);
+    activeRescue = false;
+}
+
+// Runs every few seconds to check up on the active AudioContext, and rescues if needed.
+async function doctorsVisit() {
+    const now = trackBuffer.now;
+    const next = trackBuffer.next;
+    if (!activeRescue) {
+        if (
+            now.audioBuf === null
+        ) {
+            console.warn('No AudioContexts active! Rescuing...');
+            await rescue();
+        }
+    }
+}
+setInterval(doctorsVisit, 1000);
 
 document.addEventListener('DOMContentLoaded', init);

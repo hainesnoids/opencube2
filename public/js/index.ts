@@ -300,6 +300,7 @@ async function init() {
     shiftBuffers();
     loadTrackMetadata();
     playTrack();
+    setInterval(doctorsVisit, 1000);
 }
 
 let activeRescue = false;
@@ -323,6 +324,5 @@ async function doctorsVisit() {
         }
     }
 }
-setInterval(doctorsVisit, 1000);
 
 document.addEventListener('DOMContentLoaded', init);

@@ -1,33 +1,85 @@
-const fs = require('node:fs').promises
-import path from 'path';
+import fs from 'node:fs/promises';
+import path from 'node:path';
 import express from 'express';
 
 // express middlewares
 import expressWs from '@wll8/express-ws';
 import bodyParser from 'body-parser';
+import fileUpload from 'express-fileupload';
 
 const { app } = expressWs(express());
 const PORT: number = 8000;
 
-let socket;
+// events
+import events from 'node:events';
+const EventEmitter = new events();
 
 app.use(express.static(path.join(__dirname, '..', 'public')));
 app.listen(PORT, () => {});
-
+app.use('/usrdata', express.static(path.join(__dirname, '..', 'usrdata')));
 console.log(`OpenCube is now running at http://localhost:${PORT}`);
 
-app.use('/usrdata', express.static(path.join(__dirname, '..', 'usrdata')));
+import { Track, WSMessage } from "./types/all";
 
 app.ws(`/ws`, (ws, req) => {
-    socket = ws;
+    function wsControl(event: WSMessage) {
+        ws.send(JSON.stringify(event));
+    }
+    ws.on('close', () => EventEmitter.off('wsControl', wsControl))
+    EventEmitter.on('wsControl', wsControl);
+
+    ws.on('message', () => {
+        // do nothing, the client isn't supposed to send websocket messages YET
+    })
 })
 
-import 'types/all.ts'; // common types
+app.post('/api/v1/control',(req, res) => {
+    let data: string = req.body;
+    EventEmitter.emit('wsControl', JSON.parse(data));
+    res.send('Success');
+})
 
+//TODO: this endpoint is useless since the queue is viewable in /usrdata/playlist.json, repurpose this endpoint to give information on the currently playing track
+app.get('/api/v1/queue',async (req, res) => {
+    const data: string = await fs.readFile(path.join(__dirname, '..', 'usrdata', 'playlist.json'),'utf8');
+    res.json(JSON.parse(data));
+})
+
+app.use('/api/v1/upload', fileUpload);
+
+//TODO: enforce mimetypes
+function awaitingFileUpload(req: express.Request, res: express.Response, dir: string, mimetype: string, allowedPath?: string): void {
+    if (!req.files || Object.keys(req.files).length === 0) {
+        res.status(400).send('No files were uploaded.');
+    }
+
+    //@ts-ignore
+    let file: fileUpload.UploadedFile = req.files[0];
+    const fileName: string = allowedPath ?? crypto.randomUUID();
+    const uploadPath = path.join(__dirname, '..', 'usrdata', dir, fileName);
+    const pathToSend = `usrdata/${dir}/${fileName}`;
+
+    file.mv(uploadPath, function(err: any) {
+        if (err) {
+            res.status(500).send(err);
+        }
+        res.json({ message: "Item uploaded successfully.", path: pathToSend });
+    });
+
+}
+app.post('/api/v1/upload/coverart',(req, res) => {
+    awaitingFileUpload(req, res, 'uploads/coverart', 'image/*');
+})
+app.post('/api/v1/upload/track',(req, res) => {
+    awaitingFileUpload(req, res, 'uploads/tracks', 'audio/*');
+})
+app.post('/api/v1/upload/library',(req, res) => {
+    awaitingFileUpload(req, res, '.', 'application/json', 'library.json');
+})
 
 async function shufflePlaylist() {
-    const data = await fs.readFile(path.join(__dirname, 'usrdata', 'playlist.json'));
-    const array = JSON.parse(data);
+    const data: string = await fs.readFile(path.join(__dirname, '..', 'usrdata', 'library.json'),'utf8');
+    const array: Track[] = JSON.parse(data).tracks;
     let i: number,
         j = 0,
         temp = null
@@ -37,24 +89,8 @@ async function shufflePlaylist() {
         array[i] = array[j];
         array[j] = temp;
     }
-    const content = `const shuffled = ${JSON.stringify(array, null, 2)};`;
-    const content2 = JSON.stringify(array, null, 2);;
-
-    const filePath = path.join(__dirname, 'public', 'js', 'playlist.js');
-    const filePath2 = path.join(__dirname, 'public', 'js', 'playlist.json');
-
-    fs.writeFile(filePath, content, (err: any) => {
-        if (err) {
-            console.error('Error writing to file', err);
-        } else {
-            console.log('Playlist written to playlist.js');
-        }})
-
-    fs.writeFile(filePath2, content2, (err: any) => {
-        if (err) {
-            console.error('Error writing to file', err);
-        } else {
-            console.log('Playlist written to playlist.js');
-        }})
+    const content = JSON.stringify(array, null, 2);
+    const filePath = path.join(__dirname, '..', 'usrdata', 'playlist.json');
+    await fs.writeFile(filePath, content)
 }
-//shufflePlaylist()
+shufflePlaylist().then();

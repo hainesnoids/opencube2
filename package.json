@@ -8,12 +8,12 @@
     "start": "node dist/index.js",
     "ignite": "node dist/index.js"
   },
-  "dependencies": {},
   "devDependencies": {
-    "typescript": "^5.5.3",
-    "express": "^5.2.1",
+    "@types/express-fileupload": "^1.5.1",
     "@wll8/express-ws": "^1.0.6",
-    "express-fileupload": "^1.5.2"
+    "express": "^5.2.1",
+    "express-fileupload": "^1.5.2",
+    "typescript": "^5.5.3"
   },
   "private": true
 }

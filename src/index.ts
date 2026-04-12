@@ -39,42 +39,78 @@ app.post('/api/v1/control',(req, res) => {
     res.send('Success');
 })
 
-//TODO: this endpoint is useless since the queue is viewable in /usrdata/playlist.json, repurpose this endpoint to give information on the currently playing track
+//TODO: this endpoint is useless since the queue is viewable in /usrdata/playlist.json, repurpose this endpoint to give information on the currently playing track such as queue position and playback position.
 app.get('/api/v1/queue',async (req, res) => {
     const data: string = await fs.readFile(path.join(__dirname, '..', 'usrdata', 'playlist.json'),'utf8');
     res.json(JSON.parse(data));
 })
 
 app.use('/api/v1/upload', fileUpload);
+import { responseCodeDefs } from "./types/responseCodes";
+
+async function uploadFile(file: Uint8Array, dir: string, name?: string) {
+    const fileName: string = name ?? crypto.randomUUID();
+    const uploadPath = path.join(__dirname, '..', 'usrdata', dir, fileName);
+    const pathToSend = `usrdata/${dir}/${fileName}`;
+
+    try {
+        await fs.writeFile(uploadPath, file, "binary");
+    } catch(err) {
+        return { pathToSend, err };
+    }
+    return { pathToSend, err: null };
+}
 
 //TODO: enforce mimetypes
-function awaitingFileUpload(req: express.Request, res: express.Response, dir: string, mimetype: string, allowedPath?: string): void {
+async function awaitingFileUpload(req: express.Request, res: express.Response, dir: string, mimetype: string, allowedPath?: string | null, dontResolve?: boolean) {
     if (!req.files || Object.keys(req.files).length === 0) {
         res.status(400).send('No files were uploaded.');
     }
 
     //@ts-ignore
     let file: fileUpload.UploadedFile = req.files[0];
-    const fileName: string = allowedPath ?? crypto.randomUUID();
-    const uploadPath = path.join(__dirname, '..', 'usrdata', dir, fileName);
-    const pathToSend = `usrdata/${dir}/${fileName}`;
 
-    file.mv(uploadPath, function(err: any) {
-        if (err) {
-            res.status(500).send(err);
-        }
-        res.json({ message: "Item uploaded successfully.", path: pathToSend });
-    });
-
+    const { pathToSend, err } = await uploadFile(file.data, dir);
+    if (err) {
+        res.status(500).send(err);
+    } else {
+        if (!dontResolve) res.json({ message: "Item uploaded successfully.", code: 0, data: { path: pathToSend } });
+    }
+    return { file, pathToSend };
 }
-app.post('/api/v1/upload/coverart',(req, res) => {
-    awaitingFileUpload(req, res, 'uploads/coverart', 'image/*');
+app.post('/api/v1/upload/coverart',async (req, res) => {
+    await awaitingFileUpload(req, res, 'uploads/coverart', 'image/*');
 })
-app.post('/api/v1/upload/track',(req, res) => {
-    awaitingFileUpload(req, res, 'uploads/tracks', 'audio/*');
+import musicMetadata from 'music-metadata';
+app.post('/api/v1/upload/track', async (req, res) => {
+    const { file, pathToSend } = await awaitingFileUpload(req, res, 'uploads/tracks', 'audio/*', null, true);
+
+    // parse file metadata
+    const metadata = await musicMetadata.parseBuffer(file.data);
+
+    // upload the cover
+    let code: number = 0;
+    if (metadata.common.picture) {
+        const fileUpload = await uploadFile(metadata.common.picture[0].data, 'uploads/coverart', 'image/*');
+        if (fileUpload.err) {
+            code = 101;
+        }
+    } else {
+        code = 102;
+    }
+
+    const track: Track = {
+        name: metadata.common.title || "",
+        artist: metadata.common.artists || [],
+        album: metadata.common.album || "",
+        cover: "",
+        src: pathToSend || ""
+    }
+
+    res.json({ message: responseCodeDefs[0], code: code, data: { path: pathToSend, track: track } });
 })
-app.post('/api/v1/upload/library',(req, res) => {
-    awaitingFileUpload(req, res, '.', 'application/json', 'library.json');
+app.post('/api/v1/upload/library',async (req, res) => {
+    await awaitingFileUpload(req, res, '.', 'application/json', 'library.json');
 })
 
 async function shufflePlaylist() {

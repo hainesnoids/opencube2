@@ -51,3 +51,11 @@ export interface TrackBuffer {
     now: TrackAudioCore;
     next: TrackAudioCore;
 }
+
+import { responseCode } from "./responseCodes";
+
+export interface API1Response {
+    message: string;
+    code: responseCode;
+    data: object | any;
+}

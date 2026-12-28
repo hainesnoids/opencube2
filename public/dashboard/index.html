@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>OpenCube Dashboard</title>
+    <link rel="icon" href="img/logo.svg">
+    <link rel="stylesheet" href="css/root.css">
+    <script>let exports = {};</script>
+    <script src="js/index.js"></script>
+</head>
+<body>
+    <div class="root">
+        <header>
+            <ul class="tabs tabs-row">
+                <li class="active"><span class="icon-disc-album"></span><span class="nav-item-label">Albums</span></li>
+                <li><span class="icon-mic-vocal"></span><span class="nav-item-label">Artists</span></li>
+                <li><span class="icon-guitar"></span><span class="nav-item-label">Genres</span></li>
+                <li><span class="icon-eighth-note"></span><span class="nav-item-label">Tracks</span></li>
+            </ul>
+            <hr>
+            <button class="tertiary icon-arrow-down-up"></button>
+            <button class="tertiary icon-list-filter"></button>
+            <label><input type="search" placeholder="Search"></label>
+            <button class="primary icon-plus">Add</button>
+        </header>
+        <nav>
+            <div class="nav-header">
+                <img class="logo" src="img/logo.svg" alt="OpenCube">
+            </div>
+            <ul class="tabs">
+                <li><span class="icon-list-music"></span><span class="nav-item-label">Queue</span></li>
+                <li class="active"><span class="icon-library"></span><span class="nav-item-label">Library</span></li>
+            </ul>
+        </nav>
+        <main>
+            <div class="albums">
+                <div class="library-album">
+                    <img class="album-cover" src="/usrdata/uploads/coverart/Vylet%20Pony/Daybreaker%20-%20Nightmare%20Night/cover.png" alt="Cover">
+                    <span class="album-title">Daybreaker / Nightmare Night</span>
+                    <span class="album-artist">Vylet Pony</span>
+                </div>
+            </div>
+        </main>
+        <aside>
+            <span class="empty-state">Select an item and its information will show up here.</span>
+        </aside>
+    </div>
+</body>
+</html>

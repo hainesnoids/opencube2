@@ -46,7 +46,6 @@ app.get('/api/v1/queue',async (req, res) => {
 })
 
 app.use('/api/v1/upload', fileUpload);
-import { responseCodeDefs } from "./types/responseCodes";
 
 async function uploadFile(file: Uint8Array, dir: string, name?: string) {
     const fileName: string = name ?? crypto.randomUUID();
@@ -107,7 +106,7 @@ app.post('/api/v1/upload/track', async (req, res) => {
         src: pathToSend || ""
     }
 
-    res.json({ message: responseCodeDefs[0], code: code, data: { path: pathToSend, track: track } });
+    res.json({ message: 200, code: code, data: { path: pathToSend, track: track } });
 })
 app.post('/api/v1/upload/library',async (req, res) => {
     await awaitingFileUpload(req, res, '.', 'application/json', 'library.json');

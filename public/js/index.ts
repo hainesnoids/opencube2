@@ -217,7 +217,7 @@ function drawVisualizer() {
     const canvas: HTMLCanvasElement = document.querySelector('.visualizer') ?? document.createElement('canvas');
     const cwidth = canvas.width;
     const cheight = canvas.height;
-    const meterWidth = 12; //width of the meters in the spectrum
+    const meterWidth = 6; //width of the meters in the spectrum
     const gap = 6; //gap between meters
     const nextMeter = meterWidth + gap;
     const capHeight = 0;
@@ -256,13 +256,23 @@ function drawVisualizer() {
         ctx.strokeStyle = capStyle;
         ctx.beginPath();
         const debugBlues = false;
-        for (i = 0; i < array.length; i++) {
+        /*for (i = 0; i < array.length; i++) {
             const spokePosition = Math.log10(9 * (i / analyser.frequencyBinCount) + 1) * cwidth;
             const spokeHeight = cheight - array[i];
             if (i === 0) {
                 ctx.moveTo(spokePosition, spokeHeight);
             }
             ctx.lineTo(spokePosition, spokeHeight);
+        }*/
+        // Draw one point at each horizontal interval, using the same logarithmic frequency mapping.
+        for (let x = 0; x < cwidth; x += Math.max(1, nextMeter)) {
+            const frequencyRatio = Math.pow(10, x / cwidth);
+            const bin = Math.min(
+                array.length - 1,
+                Math.floor((analyser.frequencyBinCount * (frequencyRatio - 1)) / 9)
+            );
+            const spokeHeight = cheight - array[bin];
+            ctx.fillRect(x - 1, spokeHeight - 1, 2, 2);
         }
         //ctx.lineTo(cwidth,cheight);
         //ctx.lineTo(0,cheight);

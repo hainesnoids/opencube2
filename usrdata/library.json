@@ -8,49 +8,50 @@
       "name": "a",
       "artist": [ "b" ],
       "album": "c",
-      "src": "usrdata/uploads/tracks/ALARM.wav",
-      "cover": "usrdata/uploads/coverart/Vylet Pony/can opener's notebook_ fish whisperer/cover.jpg"
+      "src": "/usrdata/uploads/tracks/ALARM.wav",
+      "cover": "/usrdata/uploads/coverart/Vylet Pony/can opener's notebook_ fish whisperer/cover.jpg"
     },
     {
       "name": "i don't know how to tell you that you're my best friend (and that i love you)",
       "artist": [ "Vylet Pony" ],
       "album": "i don't know how to tell you that you're my best friend (and that i love you)",
-      "src": "usrdata/uploads/tracks/Vylet Pony/i don't know how to tell you that you're my best friend (and that i love you)/01 i don't know how to tell you that you're my best friend (and that i love you).flac",
-      "cover": "usrdata/uploads/coverart/Vylet Pony/i don't know how to tell you that you're my best friend (and that i love you)/cover.jpg"
+      "src": "/usrdata/uploads/tracks/Vylet Pony/i don't know how to tell you that you're my best friend (and that i love you)/01 i don't know how to tell you that you're my best friend (and that i love you).flac",
+      "cover": "/usrdata/uploads/coverart/Vylet Pony/i don't know how to tell you that you're my best friend (and that i love you)/cover.jpg"
     },
     {
       "name": "telephone",
       "artist": [ "Vylet Pony" ],
       "album": "can opener's notebook: fish whisperer",
-      "src": "usrdata/uploads/tracks/Vylet Pony/can opener's notebook_ fish whisperer/03 telephone.flac",
-      "cover": "usrdata/uploads/coverart/Vylet Pony/can opener's notebook_ fish whisperer/cover.jpg"
+      "src": "/usrdata/uploads/tracks/Vylet Pony/can opener's notebook_ fish whisperer/03 telephone.flac",
+      "cover": "/usrdata/uploads/coverart/Vylet Pony/can opener's notebook_ fish whisperer/cover.jpg"
     },
     {
       "name": "the yak song",
       "artist": [ "Vylet Pony", "NekoSnicker", "GalaxySquid", "Namii"],
       "album": "can opener's notebook: fish whisperer",
-      "src": "usrdata/uploads/tracks/Vylet Pony/can opener's notebook_ fish whisperer/04 the yak song.flac",
-      "cover": "usrdata/uploads/coverart/Vylet Pony/can opener's notebook_ fish whisperer/cover.jpg"
+      "src": "/usrdata/uploads/tracks/Vylet Pony/can opener's notebook_ fish whisperer/04 the yak song.flac",
+      "cover": "/usrdata/uploads/coverart/Vylet Pony/can opener's notebook_ fish whisperer/cover.jpg"
     },
     {
       "name": "Invasion",
       "artist": [ "Vylet Pony", "L.M." ],
       "album": "Super Pony World: Fairytails",
-      "src": "usrdata/uploads/tracks/Vylet Pony/Super Pony World_ Fairytails/30 Invasion.flac"
+      "src": "/usrdata/uploads/tracks/Vylet Pony/Super Pony World_ Fairytails/30 Invasion.flac",
+      "cover": "/usrdata/uploads/tracks/Vylet Pony/Super Pony World_ Fairytails/cover.jpg"
     },
     {
       "name": "Daybreaker",
       "artist": [ "Vylet Pony" ],
       "album": "Daybreaker / Nightmare Night",
-      "src": "usrdata/uploads/tracks/Vylet Pony/Daybreaker - Nightmare Night/01 Daybreaker.flac",
-      "cover": "usrdata/uploads/coverart/Vylet Pony/Daybreaker - Nightmare Night/cover.png"
+      "src": "/usrdata/uploads/tracks/Vylet Pony/Daybreaker - Nightmare Night/01 Daybreaker.flac",
+      "cover": "/usrdata/uploads/coverart/Vylet Pony/Daybreaker - Nightmare Night/cover.png"
     },
     {
       "name": "Nightmare Night",
       "artist": [ "Vylet Pony" ],
       "album": "Daybreaker / Nightmare Night",
-      "src": "usrdata/uploads/tracks/Vylet Pony/Daybreaker - Nightmare Night/02 Nightmare Night.flac",
-      "cover": "usrdata/uploads/coverart/Vylet Pony/Daybreaker - Nightmare Night/cover.png"
+      "src": "/usrdata/uploads/tracks/Vylet Pony/Daybreaker - Nightmare Night/02 Nightmare Night.flac",
+      "cover": "/usrdata/uploads/coverart/Vylet Pony/Daybreaker - Nightmare Night/cover.png"
     }
   ],
   "albums": [
@@ -58,13 +59,13 @@
       "name": "can opener's notebook: fish whisperer",
       "artist": "Vylet Pony",
       "collaborators": [ "Namii", "NekoSnicker", "GalaxySquid", "AstroEden" ],
-      "cover": "usrdata/uploads/coverart/Vylet Pony/can opener's notebook_ fish whisperer/cover.jpg"
+      "cover": "/usrdata/uploads/coverart/Vylet Pony/can opener's notebook_ fish whisperer/cover.jpg"
     },
     {
       "name": "Super Pony World: Fairytails",
       "artist": "Vylet Pony",
       "collaborators": [ "Sylver Stripe", "Nonnie", "Almux", "Namii", "Briakitten", "All Levels at Once", "Foozogz", "PrinceWhatever", "Loophoof", "Zizkil", "Hazelnoods", "Silva Hound", "Mata", "Chi Chi", "Brittney Ackerman", "L.M.", "Scraton", "4everfreebrony" ],
-      "cover": "usrdata/uploads/coverart/Vylet Pony/Super Pony World_ Fairytails/cover.jpg"
+      "cover": "/usrdata/uploads/coverart/Vylet Pony/Super Pony World_ Fairytails/cover.jpg"
     }
   ],
   "artists": [
